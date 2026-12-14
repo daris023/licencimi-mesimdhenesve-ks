@@ -1,0 +1,9 @@
+# Netlify: faqja jeton te folderi web/ (nuk ka hap build).
+[build]
+  publish = "web"
+
+# Rruta me hash (#/...) punojnë pa rindërtim; ky rregull është vetëm siguri për URL të drejtpërdrejta.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
