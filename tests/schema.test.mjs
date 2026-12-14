@@ -14,6 +14,7 @@ create table storage.buckets(id text primary key, name text, public boolean, fil
 create table storage.objects(id uuid default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb $$;
 grant usage on schema public, auth to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on sequences to anon, authenticated;
@@ -39,7 +40,7 @@ await db.exec(`insert into auth.users(id,email,raw_user_meta_data) values
 console.log('profiles', JSON.stringify(await q('select email, role, verification_status from public.profiles order by email')));
 await db.exec(`update public.profiles set role='super_admin' where email='admin@x.com'`);
 
-const as = async (uid, fn) => { await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${uid}',false);`); try { return await fn(); } finally { await db.exec('reset role;'); } };
+const as = async (uid, fn) => { await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${uid}',false); select set_config('request.jwt.claims','{"sub":"${uid}","aal":"aal2"}',false);`); try { return await fn(); } finally { await db.exec('reset role;'); } };
 const T = '00000000-0000-0000-0000-0000000000a1', A = '00000000-0000-0000-0000-0000000000b1';
 const rpc = async (name, args = []) => (await db.query(`select public.${name}(${args.map((_, i) => '$' + (i + 1)).join(',')}) as r`, args)).rows[0].r;
 
@@ -85,7 +86,7 @@ await as(T, async () => {
     const key = (await q(`select correct_index from public.question_keys where question_id='${qid}'`))[0].correct_index;
     const order = attRow.option_orders[qid];
     const dispCorrect = order.indexOf(key);
-    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${T}',false);`);
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${T}',false); select set_config('request.jwt.claims','{"sub":"${T}","aal":"aal2"}',false);`);
     const choose = i < 40 ? dispCorrect : (dispCorrect + 1) % 4;
     if (i < 40) right++;
     await rpc('save_answer', [off.attempt_id, qid, choose]);

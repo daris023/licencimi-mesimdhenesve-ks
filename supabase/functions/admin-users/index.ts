@@ -3,13 +3,19 @@
 // Fjalëkalimi i përkohshëm që jepet detyron ndryshim në hyrjen e parë (must_change_password).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
+// Vetëm faqet e lejuara mund ta thërrasin nga shfletuesi (mbrojtje shtesë; JWT-ja mbetet kontrolli kryesor).
+const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ??
+  "https://provimimesimdhensit.netlify.app,http://127.0.0.1:4173,http://localhost:5173").split(",").map((s) => s.trim());
+const mkJson = (cors: Record<string, string>) => (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function jwtClaim(token: string, key: string): string | null {
+  try {
+    const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), "=")));
+    return payload[key] ?? null;
+  } catch { return null; }
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,6 +24,13 @@ function validPassword(p: unknown): p is string {
 }
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin") ?? "";
+  const cors: Record<string, string> = ALLOWED.includes(origin)
+    ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin",
+        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS" }
+    : {};
+  const json = mkJson(cors);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Metodë e palejuar" }, 405);
 
@@ -31,6 +44,8 @@ Deno.serve(async (req) => {
   const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
   const { data: u, error: uErr } = await userClient.auth.getUser();
   if (uErr || !u?.user) return json({ error: "Seancë e pavlefshme" }, 401);
+  // administratorët duhet të jenë të verifikuar me dy hapa (aal2)
+  if (jwtClaim(authHeader.slice(7), "aal") !== "aal2") return json({ error: "Kërkohet verifikim me dy hapa (MFA)" }, 403);
 
   // 2) kontrollo rolin me çelësin e shërbimit (nuk besohet asgjë nga klienti)
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });

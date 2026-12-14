@@ -48,10 +48,12 @@ create trigger on_auth_user_created after insert on auth.users
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select role in ('admin','super_admin') from public.profiles where id = auth.uid() and is_active), false)
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'   -- administratorët vetëm me MFA (dy hapa)
 $$;
 create or replace function public.is_super_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select role = 'super_admin' from public.profiles where id = auth.uid() and is_active), false)
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
 $$;
 
 -- ---------- PËRMBAJTJA ----------

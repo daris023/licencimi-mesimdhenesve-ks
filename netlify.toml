@@ -1,8 +1,13 @@
-# Netlify: faqja jeton te folderi web/ (nuk ka hap build).
+# Netlify: ndërfaqja jeton te frontend/ (Vite + React). Ndërtohet me npm dhe publikohet folderi dist.
 [build]
-  publish = "web"
+  base = "frontend"
+  command = "npm ci && npm run build"
+  publish = "dist"
 
-# Rruta me hash (#/...) punojnë pa rindërtim; ky rregull është vetëm siguri për URL të drejtpërdrejta.
+[build.environment]
+  NODE_VERSION = "22"
+
+# Rrugët e aplikacionit (SPA): çdo adresë kthen index.html
 [[redirects]]
   from = "/*"
   to = "/index.html"
