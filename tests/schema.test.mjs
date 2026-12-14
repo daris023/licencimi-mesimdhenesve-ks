@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
-const dir = '/Users/darisshala/Downloads/ek-real-estate 2/licencimi-ks/supabase/';
+const dir = new URL('../supabase/', import.meta.url).pathname;
 const db = new PGlite();
 const run = async (label, sql) => { try { await db.exec(sql); console.log('OK  ', label); } catch (e) { console.log('FAIL', label, '\n   ', e.message); process.exit(1); } };
 
