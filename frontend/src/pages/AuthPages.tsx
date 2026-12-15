@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react"
+import { ArrowLeft } from "lucide-react"
+import { useId, useState, type FormEvent, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -29,8 +30,9 @@ export function AuthFrame({ children }: { children: ReactNode }) {
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="space-y-1.5"><Label>{label}</Label>{children}</div>
+function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
+  const id = useId()
+  return <div className="space-y-1.5"><Label htmlFor={id}>{label}</Label>{children(id)}</div>
 }
 
 export function AuthPage() {
@@ -86,8 +88,8 @@ export function AuthPage() {
         <>
           <h1 className="text-2xl font-bold">Hyrje</h1>
           <form onSubmit={onLogin} className="space-y-4">
-            <Field label="Email"><Input name="email" type="email" required autoComplete="username" /></Field>
-            <Field label="Fjalëkalimi"><Input name="password" type="password" required autoComplete="current-password" /></Field>
+            <Field label="Email">{(id) => <Input id={id} name="email" type="email" required autoComplete="username" />}</Field>
+            <Field label="Fjalëkalimi">{(id) => <Input id={id} name="password" type="password" required autoComplete="current-password" />}</Field>
             <Button type="submit" size="lg" className="w-full" disabled={busy}>Hyr</Button>
           </form>
           <p className="text-sm"><button className="text-primary underline" onClick={() => go("forgot")}>Keni harruar fjalëkalimin?</button></p>
@@ -102,22 +104,22 @@ export function AuthPage() {
           <h1 className="text-2xl font-bold">Regjistrim</h1>
           <p className="text-sm text-muted-foreground">Krijoni llogarinë tuaj si kandidat (mësimdhënës i ri).</p>
           <form onSubmit={onSignup} className="space-y-3">
-            <Field label="Emri dhe mbiemri *"><Input name="full_name" required maxLength={120} autoComplete="name" /></Field>
-            <Field label="Email *"><Input name="email" type="email" required autoComplete="email" /></Field>
-            <Field label="Komuna *">
+            <Field label="Emri dhe mbiemri *">{(id) => <Input id={id} name="full_name" required maxLength={120} autoComplete="name" />}</Field>
+            <Field label="Email *">{(id) => <Input id={id} name="email" type="email" required autoComplete="email" />}</Field>
+            <Field label="Komuna *">{(id) => (
               <Select value={muni} onValueChange={setMuni}>
-                <SelectTrigger className="w-full"><SelectValue placeholder="— zgjidhni —" /></SelectTrigger>
+                <SelectTrigger id={id} className="w-full"><SelectValue placeholder="— zgjidhni —" /></SelectTrigger>
                 <SelectContent>{MUNICIPALITIES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
               </Select>
-            </Field>
-            <Field label="Profili i diplomës *">
+              )}</Field>
+            <Field label="Profili i diplomës *">{(id) => (
               <Select value={subj} onValueChange={setSubj}>
-                <SelectTrigger className="w-full"><SelectValue placeholder="— zgjidhni —" /></SelectTrigger>
+                <SelectTrigger id={id} className="w-full"><SelectValue placeholder="— zgjidhni —" /></SelectTrigger>
                 <SelectContent>{SUBJECT_PROFILES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
               </Select>
-            </Field>
-            <Field label="Fjalëkalimi * (min. 10 karaktere, shkronjë e madhe, e vogël dhe numër)"><Input name="password" type="password" required minLength={10} autoComplete="new-password" /></Field>
-            <Field label="Përsërit fjalëkalimin *"><Input name="password2" type="password" required autoComplete="new-password" /></Field>
+              )}</Field>
+            <Field label="Fjalëkalimi * (min. 10 karaktere, shkronjë e madhe, e vogël dhe numër)">{(id) => <Input id={id} name="password" type="password" required minLength={10} autoComplete="new-password" />}</Field>
+            <Field label="Përsërit fjalëkalimin *">{(id) => <Input id={id} name="password2" type="password" required autoComplete="new-password" />}</Field>
             <label className="flex items-start gap-2 text-sm">
               <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
               <span>Pranoj që të dhënat e mia personale përpunohen për qëllim të licencimit, sipas ligjit për mbrojtjen e të dhënave personale.</span>
@@ -132,10 +134,10 @@ export function AuthPage() {
           <h1 className="text-2xl font-bold">Rivendos fjalëkalimin</h1>
           <p className="text-sm text-muted-foreground">Do t'ju dërgojmë një lidhje në email.</p>
           <form onSubmit={onForgot} className="space-y-4">
-            <Field label="Email"><Input name="email" type="email" required /></Field>
+            <Field label="Email">{(id) => <Input id={id} name="email" type="email" required />}</Field>
             <Button type="submit" size="lg" className="w-full" disabled={busy}>Dërgo lidhjen</Button>
           </form>
-          <p className="text-sm"><button className="text-primary underline" onClick={() => go("login")}>← Kthehu te hyrja</button></p>
+          <p className="text-sm"><button className="text-primary underline" onClick={() => go("login")}><ArrowLeft className="mr-1 inline size-4" />Kthehu te hyrja</button></p>
         </>
       )}
       {mode === "sent" && (
@@ -181,8 +183,8 @@ export function SetPasswordPage({ forced }: { forced: boolean }) {
       {forced && <Notice>Llogaria juaj u krijua me fjalëkalim të përkohshëm. Për siguri, duhet ta ndryshoni tani.</Notice>}
       {err && <Notice tone="err">{err}</Notice>}
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="Fjalëkalimi i ri (min. 10, shkronjë e madhe, e vogël, numër)"><Input name="p1" type="password" required minLength={10} autoComplete="new-password" /></Field>
-        <Field label="Përsërit"><Input name="p2" type="password" required autoComplete="new-password" /></Field>
+        <Field label="Fjalëkalimi i ri (min. 10, shkronjë e madhe, e vogël, numër)">{(id) => <Input id={id} name="p1" type="password" required minLength={10} autoComplete="new-password" />}</Field>
+        <Field label="Përsërit">{(id) => <Input id={id} name="p2" type="password" required autoComplete="new-password" />}</Field>
         <Button type="submit" size="lg" className="w-full" disabled={busy}>Ruaj</Button>
       </form>
       <p className="text-sm"><button className="text-primary underline" onClick={() => void signOut()}>Dil</button></p>

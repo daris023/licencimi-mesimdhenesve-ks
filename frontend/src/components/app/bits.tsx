@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Loader2 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cleanErr } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -25,11 +26,11 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
   )
 }
 
-export function Stat({ label, value, accent }: { label: string; value: ReactNode; accent?: "gold" | "blue" }) {
+export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <Card className={cn("border-l-4", accent === "blue" ? "border-l-primary" : "border-l-gold")}>
+    <Card>
       <CardContent>
-        <div className="font-heading text-3xl font-bold text-primary">{value}</div>
+        <div className="font-heading text-3xl font-bold text-primary tabular-nums">{value}</div>
         <div className="mt-1 text-sm text-muted-foreground">{label}</div>
       </CardContent>
     </Card>
@@ -39,7 +40,7 @@ export function Stat({ label, value, accent }: { label: string; value: ReactNode
 export function Notice({ tone = "warn", children, title }: { tone?: "warn" | "ok" | "err"; title?: string; children: ReactNode }) {
   const cls = tone === "ok" ? "border-success bg-success-soft" : tone === "err" ? "border-destructive bg-destructive/10" : "border-gold bg-warning-soft"
   return (
-    <Alert className={cn("mb-4 border-l-4", cls)}>
+    <Alert className={cn("mb-4", cls)}>
       {title && <AlertTitle>{title}</AlertTitle>}
       <AlertDescription className="text-foreground">{children}</AlertDescription>
     </Alert>
@@ -52,7 +53,7 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => vo
       <CardContent className="space-y-3">
         <h2 className="text-xl font-semibold">Ndodhi një gabim</h2>
         <Notice tone="err">{error}</Notice>
-        {onRetry && <button className="text-sm underline" onClick={onRetry}>Provo përsëri</button>}
+        {onRetry && <Button variant="outline" onClick={onRetry}>Provo përsëri</Button>}
       </CardContent>
     </Card>
   )

@@ -60,7 +60,7 @@
     --secondary: oklch(0.955 0.025 266);
     --secondary-foreground: oklch(0.32 0.12 266);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: oklch(0.5 0.02 265);
     --accent: oklch(0.955 0.03 266);
     --accent-foreground: oklch(0.32 0.12 266);
     --destructive: oklch(0.577 0.245 27.325);
@@ -140,9 +140,18 @@
   html {
     @apply font-sans;
     }
-  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -0.01em; }
+  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -0.01em; text-wrap: balance; }
+  ::selection { background: var(--gold-soft); color: var(--foreground); }
 }
 
 /* Gjatë provimit menyja nuk klikohet */
-body.inexam header a, body.inexam header nav { pointer-events: none; opacity: 0.45; }
+body.inexam header a { pointer-events: none; }
+body.inexam header nav { display: none; }
+body.inexam header { position: static; }
+
+/* Zona prekëse më të mëdha në telefon dhe tabletë */
+@media (pointer: coarse) {
+  [data-slot="button"], [data-slot="input"], [data-slot="select-trigger"] { min-height: 44px; }
+  [data-slot="button"] { min-width: 44px; }
+}
 @media print { header, nav, footer { display: none !important; } body { background: #fff; } }

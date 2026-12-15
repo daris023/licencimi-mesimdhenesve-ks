@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -14,9 +15,19 @@ import type { Topic } from "@/lib/types"
 
 interface QRow {
   id: string; topic_id: string; topic: string; body: string; options: string[]; pool: "exam" | "practice"; active: boolean
-  correct_index: number | null; explanation: string | null; exposure_count: number; answered_count: number; correct_count: number
+  image_path: string | null; correct_index: number | null; explanation: string | null; exposure_count: number; answered_count: number; correct_count: number
 }
 const PER = 25
+
+async function uploadImage(file: File) {
+  const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[file.type]
+  if (!ext) throw new Error("Formati nuk lejohet (JPG, PNG, WEBP).")
+  if (file.size > 5 * 1024 * 1024) throw new Error("Fotoja është më e madhe se 5 MB.")
+  const path = `q/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from("question-images").upload(path, file, { contentType: file.type })
+  if (error) throw error
+  return path
+}
 
 export function QuestionsPage() {
   const confirm = useConfirm()
@@ -46,7 +57,7 @@ export function QuestionsPage() {
   return (
     <>
       <PageHeader title="Banka e pyetjeve" sub="Pyetjet e provimit zyrtar nuk shihen kurrë nga kandidatët. Statistikat tregojnë sa herë është shfaqur pyetja dhe sa e vështirë është."
-        actions={<Button onClick={() => setDlg({})}>+ Pyetje e re</Button>} />
+        actions={<Button onClick={() => setDlg({})}><Plus /> Pyetje e re</Button>} />
       <form className="mb-4 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); setPage(0); setApplied(f) }}>
         <Select value={f.topic} onValueChange={(v) => setF({ ...f, topic: v })}>
           <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
@@ -71,7 +82,7 @@ export function QuestionsPage() {
                   return (
                     <TableRow key={x.id}>
                       <TableCell className="max-w-md whitespace-normal">
-                        <b>{x.body}</b>
+                        <b>{x.body}</b>{x.image_path && <> <Tag tone="gold">me foto</Tag></>}
                         <div className="mt-1 text-xs text-muted-foreground">{x.options.map((o, i) => `${"ABCD"[i]}${i === x.correct_index ? "✓" : ""}. ${o}`).join(" · ")}</div>
                       </TableCell>
                       <TableCell>{x.topic}</TableCell>
@@ -90,8 +101,8 @@ export function QuestionsPage() {
             </Table>
             <div className="mt-3 flex items-center justify-end gap-2 text-sm text-muted-foreground">
               Faqja {page + 1} / {pages} · {data.total} rezultate
-              <Button size="sm" variant="outline" disabled={page <= 0} onClick={() => setPage(page - 1)}>←</Button>
-              <Button size="sm" variant="outline" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>→</Button>
+              <Button size="sm" variant="outline" disabled={page <= 0} onClick={() => setPage(page - 1)} aria-label="Faqja e mëparshme"><ChevronLeft /></Button>
+              <Button size="sm" variant="outline" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)} aria-label="Faqja tjetër"><ChevronRight /></Button>
             </div>
           </CardContent>
         </Card>
@@ -104,6 +115,7 @@ export function QuestionsPage() {
             { name: "topic_id", label: "Tema", type: "select", options: data.topics.map((t) => [t.id, t.name]), required: true },
             { name: "pool", label: "Banka", type: "select", options: [["exam", "Provim zyrtar"], ["practice", "Ushtrim"]] },
             { name: "body", label: "Pyetja", type: "textarea", rows: 3, required: true },
+            { name: "image", label: "Foto (nëse duhet)", type: "image", upload: uploadImage, help: "JPG, PNG ose WEBP, deri 5 MB." },
             { name: "o0", label: "Alternativa A", required: true }, { name: "o1", label: "Alternativa B", required: true },
             { name: "o2", label: "Alternativa C", required: true }, { name: "o3", label: "Alternativa D", required: true },
             { name: "correct", label: "Përgjigjja e saktë", type: "select", options: [["0", "A"], ["1", "B"], ["2", "C"], ["3", "D"]] },
@@ -111,14 +123,14 @@ export function QuestionsPage() {
             { name: "active", label: "Aktive", type: "checkbox" },
           ]}
           initial={{
-            topic_id: dlg.q?.topic_id ?? data.topics[0]?.id ?? "", pool: dlg.q?.pool ?? "exam", body: dlg.q?.body ?? "",
+            topic_id: dlg.q?.topic_id ?? data.topics[0]?.id ?? "", pool: dlg.q?.pool ?? "exam", body: dlg.q?.body ?? "", image: dlg.q?.image_path ?? "",
             o0: dlg.q?.options[0] ?? "", o1: dlg.q?.options[1] ?? "", o2: dlg.q?.options[2] ?? "", o3: dlg.q?.options[3] ?? "",
             correct: String(dlg.q?.correct_index ?? 0), explanation: dlg.q?.explanation ?? "", active: dlg.q?.active ?? true,
           }}
           onSubmit={async (v: Values) => {
             const options = [v.o0, v.o1, v.o2, v.o3].map((s) => String(s).trim())
             if (new Set(options.map((s) => s.toLowerCase())).size < 4) throw new Error("Alternativat duhet të jenë të ndryshme.")
-            await rpc("admin_save_question", { p_id: dlg.q?.id ?? null, p_topic: v.topic_id, p_body: v.body, p_options: options, p_correct: Number(v.correct), p_explanation: v.explanation, p_pool: v.pool, p_active: v.active })
+            await rpc("admin_save_question", { p_id: dlg.q?.id ?? null, p_topic: v.topic_id, p_body: v.body, p_options: options, p_correct: Number(v.correct), p_explanation: v.explanation, p_pool: v.pool, p_active: v.active, p_image: v.image || null })
             toast.success("Pyetja u ruajt."); reload()
           }} />
       )}

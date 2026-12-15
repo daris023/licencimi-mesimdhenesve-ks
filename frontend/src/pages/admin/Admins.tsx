@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -25,7 +26,7 @@ export function AdminsPage() {
   return (
     <>
       <PageHeader title="Administratorët e Ministrisë" sub="Vetëm super-administratori krijon llogari administratorësh. Fjalëkalimi i përkohshëm detyron ndryshim në hyrjen e parë."
-        actions={<Button onClick={() => setOpen(true)}>+ Krijo administrator</Button>} />
+        actions={<Button onClick={() => setOpen(true)}><Plus /> Krijo administrator</Button>} />
       <Card>
         <CardContent>
           <Table>

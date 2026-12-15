@@ -15,11 +15,17 @@ Ndërfaqja: **React + Vite + TypeScript + Tailwind + shadcn/ui** (`frontend/`). 
 - Roli vendoset vetëm nga serveri. Regjistrimi publik krijon vetëm kandidatë.
 - **Administratorët kërkojnë MFA (TOTP)**: detyrohet nga ndërfaqja dhe nga baza (`is_admin()` kërkon `aal2`) dhe nga funksioni `admin-users`.
 - Provimi zyrtar: vetëm për të verifikuarit, të regjistruarit në sesion, brenda dritares kohore, me limit përpjekjesh. Regjistrohen daljet nga dritarja, kopjimi, ngjitja; filigram me emrin e kandidatit.
+- **Tema e provimit:** administratori zgjedh për çdo sesion temën (shkruhet në certifikatë dhe shfaqet te verifikimi publik), temat e pyetjeve dhe numrin e tyre.
+- **Një pyetje në herë** (stil mësimi): në provimin zyrtar serveri dërgon vetëm pyetjen aktuale, me kohë për secilën (parazgjedhje 90 s, ndryshohet te Cilësime) dhe pa kthim mbrapa. Përgjigjet nuk tregohen gjatë zgjidhjes; rezultati del vetëm pas dorëzimit (në provimin zyrtar pa përgjigjet e sakta).
+- **Foto te pyetjet:** administratori mund t'i shtojë pyetjes një foto; kandidati e sheh vetëm kur e ka atë pyetje përpara.
+- **Kodi i sallës:** provimi zyrtar hapet vetëm me kodin që shpall mbikëqyrësi.
+- **Një pajisje:** provimi zyrtar lidhet me hyrjen ku nisi; ndërrimin e lejon vetëm administratori (Përpjekje → Lejo pajisje tjetër).
+- **Mbyllje për shkelje:** pas 3 daljeve nga dritarja (ndryshohet te Cilësime) provimi mbyllet si i pakaluar.
 - Regjistri i veprimeve (audit) nuk mund të ndryshohet ose fshihet. Diplomat dhe materialet ruhen privatisht.
 - CSP dhe header të tjerë sigurie te `frontend/public/_headers`.
 
 ### Kufizime të ndershme
-Provimi në shfletues **nuk mund të parandalojë** fotografimin e ekranit ose një pajisje tjetër. Për provim shtetëror me rëndësi të lartë, mbajeni në **qendra të mbikëqyrura** me kontroll identiteti. Sinjalizimet janë tregues për shqyrtim, jo prova.
+Provimi në shfletues **nuk mund të parandalojë** fotografimin e ekranit ose një pajisje tjetër. Për provim shtetëror me rëndësi të lartë, mbajeni në **qendra të mbikëqyrura** me kontroll identiteti. Sinjalizimet janë tregues për shqyrtim, jo prova. Edhe numërimi i daljeve nga dritarja vjen nga shfletuesi, pra një kandidat me njohuri teknike mund ta bllokojë; prandaj kodi i sallës dhe mbikëqyrja mbeten të nevojshme.
 
 ## Zhvillimi lokal
 ```bash
@@ -38,7 +44,7 @@ Pas vendosjes:
 3. **SMTP i vetë** (emaili i Supabase ka limit shumë të ulët), **CAPTCHA** te regjistrimi, konfirmimi i emailit, gjatësia minimale e fjalëkalimit 10, kopjet rezervë (Supabase Pro).
 
 ## Baza e të dhënave (Supabase)
-SQL në `supabase/`: `01_schema.sql`, `02_seed_lessons.sql`, `03_seed_questions.sql`, `04_lesson_files.sql`. Pas skemës vlen edhe: `grant usage on schema public to supabase_auth_admin; grant execute on function public.handle_new_user() to supabase_auth_admin;` (pa këtë regjistrimi dështon). Funksioni: `supabase/functions/admin-users`. Testi i skemës: `node tests/schema.test.mjs` (PGlite).
+SQL në `supabase/`: `01_schema.sql`, `02_seed_lessons.sql`, `03_seed_questions.sql`, `04_lesson_files.sql`, `05_exam_theme_and_anticheat.sql`, `06_one_question_at_a_time.sql`, `07_question_images.sql`, `08_no_instant_answers.sql`. Pas skemës vlen edhe: `grant usage on schema public to supabase_auth_admin; grant execute on function public.handle_new_user() to supabase_auth_admin;` (pa këtë regjistrimi dështon). Funksioni: `supabase/functions/admin-users`. Testi i skemës: `node tests/schema.test.mjs` (PGlite).
 
 ## Super-administratori: krijimi dhe ndërrimi
 - I pari: regjistrohuni, pastaj te SQL Editor: `update public.profiles set role='super_admin', verification_status='verified' where lower(email)=lower('EMAILI');`

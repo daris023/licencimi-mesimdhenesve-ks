@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -118,9 +119,9 @@ export function UsersPage() {
               </TableBody>
             </Table>
             <div className="mt-3 flex items-center justify-end gap-2 text-sm text-muted-foreground">
-              <Button size="sm" variant="outline" disabled={page <= 0} onClick={() => setPage(page - 1)}>←</Button>
+              <Button size="sm" variant="outline" disabled={page <= 0} onClick={() => setPage(page - 1)} aria-label="Faqja e mëparshme"><ChevronLeft /></Button>
               Faqja {page + 1}
-              <Button size="sm" variant="outline" disabled={rows.length < PER} onClick={() => setPage(page + 1)}>→</Button>
+              <Button size="sm" variant="outline" disabled={rows.length < PER} onClick={() => setPage(page + 1)} aria-label="Faqja tjetër"><ChevronRight /></Button>
             </div>
           </CardContent>
         </Card>

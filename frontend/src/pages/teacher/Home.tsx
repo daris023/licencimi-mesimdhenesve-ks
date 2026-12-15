@@ -53,10 +53,10 @@ export function HomePage() {
     <>
       <PageHeader title={`Mirësevjen, ${me.full_name || me.email}`} sub="Rruga juaj drejt licencës së mësimdhënësit." />
       {d.active && <Notice><b>Keni një provim në vazhdim.</b> <Button size="sm" className="ml-2" asChild><Link to="/take">Vazhdo provimin</Link></Button></Notice>}
-      {(!profileOk || !me.diploma_path) && <Notice>Plotësoni profilin (emri, numri personal, komuna) dhe ngarkoni diplomën që të verifikohet dosja juaj. <Link className="underline" to="/profile">Te profili →</Link></Notice>}
+      {(!profileOk || !me.diploma_path) && <Notice>Plotësoni profilin (emri, numri personal, komuna) dhe ngarkoni diplomën që të verifikohet dosja juaj. <Link className="underline" to="/profile">Te profili</Link></Notice>}
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <Stat label={`Materiali i studiuar (${d.prog.length}/${d.lessons.length})`} value={`${pct}%`} />
-        <Stat label="Rezultati më i mirë në ushtrim" value={`${Math.round(bestPractice)}%`} accent="blue" />
+        <Stat label="Rezultati më i mirë në ushtrim" value={`${Math.round(bestPractice)}%`} />
         <Stat label="Statusi i dosjes" value={<Tag tone={vs[0]}>{vs[1]}</Tag>} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -69,7 +69,7 @@ export function HomePage() {
                   {i < JOURNEY.length - 1 && <span className="absolute top-10 bottom-[-8px] left-3.5 w-0.5 bg-border" />}
                   <span className={cn(
                     "z-10 flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold",
-                    i < cur ? "border-primary bg-primary text-primary-foreground" : i === cur ? "border-gold bg-gold text-white ring-4 ring-gold-soft" : "border-border bg-card text-muted-foreground",
+                    i < cur ? "border-primary bg-primary text-primary-foreground" : i === cur ? "border-gold bg-gold text-foreground ring-4 ring-gold-soft" : "border-border bg-card text-muted-foreground",
                   )}>{i < cur ? <Check className="size-4" /> : i + 1}</span>
                   <span className={cn("pt-0.5 font-semibold", i > cur && "text-muted-foreground")}>{t}</span>
                 </li>
@@ -92,7 +92,9 @@ export function HomePage() {
                 <li>• Kalimi: {d.cfg.pass_percent}%.</li>
                 <li>• Pyetjet dhe renditja e përgjigjeve janë unike për çdo kandidat.</li>
                 <li>• Maksimumi {d.cfg.max_official_attempts} përpjekje, me pritje {d.cfg.retake_wait_days} ditë mes tyre.</li>
+                <li>• Një pyetje në ekran{d.cfg.seconds_per_question > 0 ? `, ${d.cfg.seconds_per_question} sekonda për secilën` : ""}; nuk ka kthim mbrapa.</li>
                 <li>• Dalja nga dritarja, kopjimi dhe ngjitja regjistrohen.</li>
+                {d.cfg.max_violations > 0 && <li>• Pas {d.cfg.max_violations} daljeve nga dritarja provimi mbyllet si i pakaluar.</li>}
               </ul>
             </CardContent>
           </Card>

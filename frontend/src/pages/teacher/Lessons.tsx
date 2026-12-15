@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom"
 import { toast } from "sonner"
-import { Check, FileText } from "lucide-react"
+import { ArrowLeft, Check, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -100,11 +100,11 @@ export function LessonPage() {
 
   return (
     <>
-      <p className="mb-3 text-sm"><Link to="/lessons" className="text-primary hover:underline">← Mësimet</Link></p>
+      <p className="mb-3 text-sm"><Link to="/lessons" className="text-primary hover:underline"><ArrowLeft className="mr-1 inline size-4" />Mësimet</Link></p>
       <PageHeader title={l.title} sub={`${l.topics?.name ?? ""} · ${l.minutes} min lexim`} />
       <Card>
         <CardContent className="space-y-5">
-          <div className="max-w-[72ch] rounded-lg border-l-4 border-gold bg-white p-5 font-heading text-[17px] leading-8 whitespace-pre-wrap shadow-sm">{l.body}</div>
+          <div className="max-w-[72ch] rounded-lg border bg-white p-5 font-heading text-[17px] leading-8 whitespace-pre-wrap">{l.body}</div>
           {imgs.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2">
               {imgs.map((f) => (
@@ -127,7 +127,7 @@ export function LessonPage() {
             </div>
           )}
           <Button variant={done ? "outline" : "default"} onClick={() => void toggle()}>
-            {done ? "✓ E përfunduar (kliko për ta hequr)" : "Shëno si të përfunduar"}
+            {done ? <><Check /> E përfunduar (kliko për ta hequr)</> : "Shëno si të përfunduar"}
           </Button>
         </CardContent>
       </Card>

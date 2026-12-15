@@ -76,8 +76,8 @@ export function MfaGate() {
       {err && <Notice tone="err">{err}</Notice>}
       <form onSubmit={onVerify} className="space-y-3">
         <div className="space-y-1.5">
-          <Label>Kodi 6-shifror</Label>
-          <Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required className="text-center text-xl tracking-[0.4em]" />
+          <Label htmlFor="mfa-code">Kodi 6-shifror</Label>
+          <Input id="mfa-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required className="text-center text-xl tracking-[0.4em]" />
         </div>
         <Button type="submit" size="lg" className="w-full" disabled={busy || (!factorId && !enroll)}>Verifiko</Button>
       </form>

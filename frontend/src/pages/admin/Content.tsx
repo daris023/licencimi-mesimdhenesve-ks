@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { FileText } from "lucide-react"
+import { FileText, Plus } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -47,7 +47,7 @@ export function LessonsAdminPage() {
   return (
     <>
       <PageHeader title="Mësimet dhe temat" sub="Shtoni, ndryshoni ose fshihni materialet e studimit, me foto dhe PDF."
-        actions={<><Button variant="outline" onClick={() => setDlg({ kind: "topic" })}>+ Temë</Button><Button onClick={() => setDlg({ kind: "lesson" })}>+ Mësim</Button></>} />
+        actions={<><Button variant="outline" onClick={() => setDlg({ kind: "topic" })}><Plus /> Temë</Button><Button onClick={() => setDlg({ kind: "lesson" })}><Plus /> Mësim</Button></>} />
       <div className="space-y-4">
         {topics.map((t) => (
           <Card key={t.id}>
